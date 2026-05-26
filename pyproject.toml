@@ -2,14 +2,14 @@
 name = "monitoring-dashboard"
 version = "0.1.0"
 description = "Web dashboard that monitors the health of multiple servers"
-requires-python = ">=3.13"
+requires-python = ">=3.12"
 
 [tool.ruff]
 # Longueur maximale des lignes
 line-length = 150
 
 # Version cible de Python
-target-version = "py313"
+target-version = "py312"
 
 # Fichiers/dossiers exclus du lint
 extend-exclude = ["assets"]
