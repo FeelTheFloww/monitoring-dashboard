@@ -1,54 +1,29 @@
 stages:
-  - build-ci-image
   - lint
   - test
   - coverage
   - build-app-image
 
 variables:
-  CI_PYTHON_IMAGE: "$CI_REGISTRY_IMAGE/ci:$CI_COMMIT_SHORT_SHA"
   DOCKERHUB_IMAGE: "parzyval54/monitoring_dashboard"
-  APP_PORT: "8050"
-  CONTAINER_NAME: "monitoring_dashboard"
 
 default:
-  image: "$CI_PYTHON_IMAGE"
-
-build_ci_image:
-  stage: build-ci-image
-  image: docker:24.0.7
-  services:
-    - name: docker:24.0.7-dind
-      entrypoint: ["env", "-u", "DOCKER_HOST"]
-      command: ["dockerd-entrypoint.sh"]
-  variables:
-    DOCKER_HOST: tcp://docker:2375/
-    DOCKER_DRIVER: overlay2
-    DOCKER_TLS_CERTDIR: ""
-  script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - docker build -f Dockerfile.ci -t "$CI_PYTHON_IMAGE" -t "$CI_REGISTRY_IMAGE/ci:latest" .
-    - docker push "$CI_PYTHON_IMAGE"
-    - docker push "$CI_REGISTRY_IMAGE/ci:latest"
+  image: python:3.13-slim
+  before_script:
+    - pip install --no-cache-dir -r requirements.txt -r requirements.dev.txt
 
 lint:
   stage: lint
-  needs:
-    - job: build_ci_image
   script:
     - make ruff
 
 test:
   stage: test
-  needs:
-    - job: build_ci_image
   script:
     - make test
 
 coverage:
   stage: coverage
-  needs:
-    - job: build_ci_image
   script:
     - make coverage
   coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+)%/'
@@ -56,6 +31,7 @@ coverage:
 build_app_image:
   stage: build-app-image
   image: docker:24.0.7
+  before_script: []
   services:
     - name: docker:24.0.7-dind
       entrypoint: ["env", "-u", "DOCKER_HOST"]
@@ -67,9 +43,8 @@ build_app_image:
   needs:
     - job: test
     - job: coverage
-  before_script:
-    - docker login -u "$DOCKERHUB_USERNAME" -p "$DOCKERHUB_TOKEN"
   script:
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
     - docker build -f Dockerfile -t "$DOCKERHUB_IMAGE:$CI_COMMIT_SHORT_SHA" -t "$DOCKERHUB_IMAGE:latest" .
     - docker push "$DOCKERHUB_IMAGE:$CI_COMMIT_SHORT_SHA"
     - docker push "$DOCKERHUB_IMAGE:latest"
