@@ -78,6 +78,44 @@ Puis ouvrir http://localhost:8050 dans votre navigateur.
 Pour connecter des serveurs, accéder à la section **Paramètres** et ajouter
 chaque agent via son URL de base, par exemple `http://mon-serveur.exemple.com:8000`.
 
+## Diagnostic de connexion aux agents
+
+Le tableau de bord affiche un serveur en erreur lorsque son agent HTTP ne
+répond pas. Avant de chercher un problème côté interface, vérifier que l'agent
+est bien joignable depuis la machine qui lance le dashboard.
+
+Sur Windows :
+
+```powershell
+Test-NetConnection <hostname> -Port 8080
+Invoke-WebRequest http://<hostname>:8080/health
+Invoke-WebRequest http://<hostname>:8080/metrics/v1/system/info
+```
+
+Sur Linux/macOS :
+
+```sh
+nc -vz <hostname> 8080
+curl http://<hostname>:8080/health
+curl http://<hostname>:8080/metrics/v1/system/info
+```
+
+Si le ping fonctionne mais que la connexion TCP au port 8080 échoue, le serveur
+est accessible mais l'agent n'écoute probablement pas sur ce port, n'est pas
+lancé, ou le port n'est pas exposé par Docker. Dans ce cas, se connecter au
+serveur cible et vérifier le conteneur de l'agent :
+
+```sh
+docker ps
+curl http://localhost:8080/health
+```
+
+Repères de ports :
+
+- `8050` : port du dashboard Dash.
+- `8080` : port public attendu pour joindre les agents de supervision.
+- `8000` : port interne souvent utilisé par l'agent FastAPI dans son conteneur.
+
 ## Développement
 
 ```sh
