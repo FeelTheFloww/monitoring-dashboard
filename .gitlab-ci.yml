@@ -8,7 +8,7 @@ variables:
   DOCKERHUB_IMAGE: "parzyval54/monitoring_dashboard"
 
 default:
-  image: python:3.13-slim
+  image: python:3.12-slim
   before_script:
     - pip install --no-cache-dir -r requirements.txt -r requirements.dev.txt
 
