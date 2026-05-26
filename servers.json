@@ -1,0 +1,14 @@
+{
+  "servers": [
+    {
+      "id": "lancelot",
+      "nickname": "Lancelot",
+      "url": "http://lancelot.telecomste.net:8080"
+    },
+    {
+      "id": "guenievre",
+      "nickname": "Guenievre",
+      "url": "http://guenievre.telecomste.net:8080"
+    }
+  ]
+}
