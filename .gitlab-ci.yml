@@ -3,11 +3,11 @@ stages:
   - lint
   - test
   - coverage
-  - deploy
+  - build-app-image
 
 variables:
   CI_PYTHON_IMAGE: "$CI_REGISTRY_IMAGE/ci:$CI_COMMIT_SHORT_SHA"
-  CI_APP_IMAGE: "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_SHORT_SHA"
+  DOCKERHUB_IMAGE: "parzyval54/monitoring_dashboard"
   APP_PORT: "8050"
   CONTAINER_NAME: "monitoring_dashboard"
 
@@ -53,8 +53,8 @@ coverage:
     - make coverage
   coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+)%/'
 
-deploy_app_image:
-  stage: deploy
+build_app_image:
+  stage: build-app-image
   image: docker:24.0.7
   services:
     - name: docker:24.0.7-dind
@@ -68,10 +68,10 @@ deploy_app_image:
     - job: test
     - job: coverage
   before_script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker login -u "$DOCKERHUB_USERNAME" -p "$DOCKERHUB_TOKEN"
   script:
-    - docker build -f Dockerfile -t "$CI_APP_IMAGE" -t "$CI_REGISTRY_IMAGE/app:latest" .
-    - docker push "$CI_APP_IMAGE"
-    - docker push "$CI_REGISTRY_IMAGE/app:latest"
+    - docker build -f Dockerfile -t "$DOCKERHUB_IMAGE:$CI_COMMIT_SHORT_SHA" -t "$DOCKERHUB_IMAGE:latest" .
+    - docker push "$DOCKERHUB_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$DOCKERHUB_IMAGE:latest"
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
