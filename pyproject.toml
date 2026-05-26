@@ -1,0 +1,51 @@
+[project]
+name = "monitoring-dashboard"
+version = "0.1.0"
+description = "Web dashboard that monitors the health of multiple servers"
+requires-python = ">=3.12"
+
+[tool.ruff]
+# Longueur maximale des lignes
+line-length = 150
+
+# Version cible de Python
+target-version = "py312"
+
+# Fichiers/dossiers exclus du lint
+extend-exclude = ["assets"]
+
+[tool.ruff.lint]
+# Sélection des règles à activer
+# E: pycodestyle errors
+# F: pyflakes
+# I: isort (tri des imports)
+# N: pep8-naming
+# W: pycodestyle warnings
+select = ["E", "F", "I", "N", "W"]
+
+# Règles à ignorer si nécessaire
+ignore = []
+
+# Autoriser les corrections automatiques
+fixable = ["ALL"]
+unfixable = []
+
+[tool.ruff.format]
+# Utiliser des guillemets doubles
+quote-style = "double"
+
+# Indentation avec 4 espaces
+indent-style = "space"
+
+[tool.pytest.ini_options]
+pythonpath = "."
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*", "app.py"]
+
+[tool.coverage.report]
+fail_under = 50
+show_missing = true
+skip_empty = true

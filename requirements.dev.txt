@@ -1,0 +1,5 @@
+# Dépendances de développement (tests, lint, couverture).
+# Installation : pip install -r requirements.dev.txt
+pytest
+coverage
+ruff

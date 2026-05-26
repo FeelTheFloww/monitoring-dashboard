@@ -1,0 +1,163 @@
+/* =================================================================
+   Monitoring Server Dashboard — light theme polish
+   Global stylesheet (auto-loaded by Dash via /assets)
+   ================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ---------- Base reset ---------- */
+html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #F4F6FA;
+    color: #1F2937;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* ---------- Scrollbar (slim, light) ---------- */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #D5DAE2;
+    border-radius: 10px;
+    border: 2px solid #F4F6FA;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #B8C0CC;
+}
+
+/* Sidebar a sa propre scrollbar (sur fond foncé) */
+aside ::-webkit-scrollbar-thumb,
+div[style*="0B1929"] ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: transparent;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #D5DAE2 transparent;
+}
+
+/* ---------- Sidebar items: hover ---------- */
+.sidebar-item:hover {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: #ffffff !important;
+}
+.sidebar-item:hover > span:first-child {
+    color: #E91E63 !important;
+}
+
+/* ---------- KPI cards: hover ---------- */
+.kpi-card {
+    transform: translateY(0);
+}
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(15, 23, 42, 0.05), 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* ---------- Alert cards: hover ---------- */
+.alert-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(15, 23, 42, 0.05), 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* ---------- Machine cards: hover ---------- */
+.machine-card {
+    transform: translateY(0);
+}
+.machine-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(15, 23, 42, 0.06), 0 10px 24px rgba(15, 23, 42, 0.09) !important;
+}
+
+/* ---------- Inputs ---------- */
+input::placeholder {
+    color: #A8B0BD !important;
+    opacity: 1;
+}
+input:focus {
+    border-color: #E91E63 !important;
+    box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.12) !important;
+}
+
+/* ---------- Buttons: subtle hover ---------- */
+button {
+    font-family: inherit;
+    transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.2s ease;
+}
+button:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12) !important;
+}
+button:active {
+    transform: translateY(0);
+}
+
+/* ---------- Headings ---------- */
+h1, h2, h3, h4, h5 {
+    color: #0F172A;
+    font-weight: 600;
+    letter-spacing: -0.1px;
+}
+
+/* ---------- Plotly: garder le texte lisible ---------- */
+.js-plotly-plot .plotly text {
+    fill: #1F2937 !important;
+}
+
+/* ---------- Monospace pour IPs / timestamps ---------- */
+.monospace, code, pre {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ---------- Selection ---------- */
+::selection {
+    background: rgba(233, 30, 99, 0.18);
+    color: #0F172A;
+}
+
+/* ---------- LIVE dot pulse animation ---------- */
+.live-dot {
+    animation: livepulse 1.6s ease-in-out infinite;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+}
+@keyframes livepulse {
+    0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+    70%  { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+/* ---------- Subtle fade-in on page-load ---------- */
+#main-content {
+    animation: fadeIn 0.25s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Status pill chip helper ---------- */
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.7em;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
