@@ -412,9 +412,12 @@ def _server_card(snap: Dict):
             value_str, color = "—", COLORS["text_muted"]
         else:
             value_str = f"{value:.1f}{unit}"
-            if value > 90: color = COLORS["danger"]
-            elif value > 70: color = COLORS["warning"]
-            else: color = COLORS["text_strong"]
+            if value > 90:
+                color = COLORS["danger"]
+            elif value > 70:
+                color = COLORS["warning"]
+            else:
+                color = COLORS["text_strong"]
         return html.Div(
             style={"display": "flex", "justifyContent": "space-between",
                    "alignItems": "center", "padding": "6px 0",
