@@ -14,7 +14,13 @@ from ui.components import (
     empty_state,
     make_gauge,
 )
-from ui.helpers import cpu_freq_str, no_server_msg, picker_wrap, ram_usage_str
+from ui.helpers import (
+    cpu_freq_str,
+    no_server_msg,
+    picker_wrap,
+    processor_name_str,
+    ram_usage_str,
+)
 from ui.theme import COLORS
 
 
@@ -89,7 +95,7 @@ def render_system_health_body(snap: Dict) -> html.Div:
         children=[
             _info_card("Hostname", system.get("hostname", "—"), "1.05em"),
             _info_card("IP", system.get("ip", "—"), "1.05em"),
-            _info_card("Processor", cpu_specs.get("processor_name", "—"), "1.05em"),
+            _info_card("Processor", processor_name_str(cpu_specs), "1.05em"),
             _info_card("CPU frequency", cpu_freq_str(cpu_specs), "1.05em"),
             _info_card(
                 "Cores / RAM",
@@ -168,7 +174,11 @@ def render_system_health(
         children=[
             _info_card("Hostname", system.get("hostname", "—")),
             _info_card("IP", system.get("ip", "—")),
-            _info_card("Status", "Healthy" if system.get("health") else "Unreachable"),
+            # On se base sur `snap["status"]` (calculé par polling.py via
+            # GET /health du serveur) plutôt que `system["health"]` qui est
+            # peu fiable (l'agent renvoie False quand `ping` n'est pas
+            # installé dans le container — cf. python:3.13-slim).
+            _info_card("Status", "Healthy" if snap.get("status") == "up" else "Unreachable"),
             _info_card("Nickname", system.get("nickname", "—")),
         ]
     )
@@ -177,7 +187,7 @@ def render_system_health(
         style={"display": "grid", "gridTemplateColumns": "repeat(4, 1fr)",
                "gap": "16px", "marginBottom": "20px"},
         children=[
-            _info_card("Processor", cpu_specs.get("processor_name", "—")),
+            _info_card("Processor", processor_name_str(cpu_specs)),
             _info_card("CPU cores", cpu_specs.get("cores", cpu.get("cores", 0))),
             _info_card("CPU frequency", cpu_freq_str(cpu_specs)),
             _info_card(

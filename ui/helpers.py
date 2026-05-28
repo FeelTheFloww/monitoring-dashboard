@@ -26,8 +26,27 @@ def status_pill(status: str) -> dict:
 # Formateurs de métriques
 # ---------------------------------------------------------------------------
 
+def processor_name_str(cpu_specs: Dict) -> str:
+    """
+    Retourne le nom du processeur, ou '—' si l'agent renvoie une chaîne vide.
+    Dans un container Linux, `platform.processor()` renvoie souvent "" donc
+    on traite la chaîne vide comme une valeur manquante.
+    """
+    name = (cpu_specs.get("processor_name") or "").strip()
+    return name or "—"
+
+
 def cpu_freq_str(cpu_specs: Dict) -> str:
-    """Formate la fréquence CPU en MHz ou GHz."""
+    """
+    Formate la fréquence CPU en MHz ou GHz.
+
+    L'unité de la valeur reçue dépend de l'agent :
+      - L'agent v1 renvoie des MHz bruts (ex. 2400.0 → "2.40 GHz").
+      - L'agent actuel divise par 1000 et renvoie des GHz (ex. 3.006 → "3.01 GHz").
+    On détecte l'unité par l'ordre de grandeur :
+      - freq >= 100 → c'est en MHz (les CPU réels ne montent jamais à 100 GHz).
+      - freq <  100 → c'est en GHz (les CPU réels ne descendent pas à 100 MHz).
+    """
     freq = cpu_specs.get("frequency")
     if not freq:
         return "—"
@@ -35,9 +54,13 @@ def cpu_freq_str(cpu_specs: Dict) -> str:
         freq = float(freq)
     except (TypeError, ValueError):
         return "—"
-    if freq >= 1000:
-        return f"{freq / 1000:.2f} GHz"
-    return f"{freq:.0f} MHz"
+    if freq >= 100:
+        # Valeur en MHz.
+        if freq >= 1000:
+            return f"{freq / 1000:.2f} GHz"
+        return f"{freq:.0f} MHz"
+    # Valeur en GHz.
+    return f"{freq:.2f} GHz"
 
 
 def ram_usage_str(ram: Dict, ram_specs: Dict) -> str:
