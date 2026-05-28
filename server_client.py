@@ -116,14 +116,7 @@ class MonitoringServerClient:
         return None
 
     def get_wordpress_stats(self) -> Optional[Dict]:
-        for endpoint in (
-            "/metrics/v1/wordpress/stats",
-            "/logs/wordpress/stats",
-        ):
-            data = self._make_request(endpoint)
-            if data is not None:
-                return data
-        return None
+        return self._make_request("/logs/wordpress/stats")
 
     def is_server_running(self) -> bool:
         try:

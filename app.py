@@ -1276,51 +1276,77 @@ def render_settings(servers: List[Dict], refresh_rate_ms: int):
         {"label": "1 min", "value": 60000},
     ]
 
+    _lbl = {"fontWeight": "600", "marginBottom": "6px", "color": COLORS["text_dim"],
+            "fontSize": "0.78em", "letterSpacing": "0.4px",
+            "textTransform": "uppercase", "display": "block"}
+    _inp = {"width": "100%", "padding": "10px 12px", "borderRadius": "8px",
+            "border": f"1px solid {COLORS['border']}", "backgroundColor": COLORS["card_bg"],
+            "color": COLORS["text_dark"], "marginBottom": "12px", "outline": "none",
+            "fontSize": "0.9em", "boxSizing": "border-box"}
+
     add_form = html.Div(style=CARD_STYLE, children=[
         html.H3("Add new server",
                 style={"marginBottom": "18px", "color": COLORS["text_strong"],
                        "fontSize": "1.15em", "fontWeight": "600"}),
-        html.Label("Nickname",
-                    style={"fontWeight": "600", "marginBottom": "6px",
-                           "color": COLORS["text_dim"], "fontSize": "0.78em",
-                           "letterSpacing": "0.4px", "textTransform": "uppercase",
-                           "display": "block"}),
+
+        html.Label("Nickname", style=_lbl),
         dcc.Input(id="add-server-nickname", type="text",
-                   placeholder="e.g., Defense server",
-                   style={"width": "100%", "padding": "10px 12px",
-                          "borderRadius": "8px",
-                          "border": f"1px solid {COLORS['border']}",
-                          "backgroundColor": COLORS["card_bg"],
-                          "color": COLORS["text_dark"],
-                          "marginBottom": "12px", "outline": "none",
-                          "fontSize": "0.9em",
-                          "boxSizing": "border-box"}),
-        html.Label("Base URL",
-                    style={"fontWeight": "600", "marginBottom": "6px",
-                           "color": COLORS["text_dim"], "fontSize": "0.78em",
-                           "letterSpacing": "0.4px", "textTransform": "uppercase",
-                           "display": "block"}),
+                   placeholder="e.g., Lancelot", style=_inp),
+
+        html.Label("Base URL", style=_lbl),
         dcc.Input(id="add-server-url", type="text",
                    placeholder="http://hostname.example.com:8080",
-                   style={"width": "100%", "padding": "10px 12px",
-                          "borderRadius": "8px",
-                          "border": f"1px solid {COLORS['border']}",
-                          "backgroundColor": COLORS["card_bg"],
-                          "color": COLORS["text_dark"],
-                          "marginBottom": "12px", "outline": "none",
-                          "fontSize": "0.9em",
-                          "fontFamily": "ui-monospace, monospace",
-                          "boxSizing": "border-box"}),
+                   style={**_inp, "fontFamily": "ui-monospace, monospace"}),
+
         html.Button("Add server", id="add-server-btn", n_clicks=0,
                      style={"width": "100%", "padding": "12px",
                             "background": f"linear-gradient(135deg, {COLORS['primary']} 0%, {COLORS['accent']} 100%)",
-                            "color": "white", "border": "none",
-                            "borderRadius": "8px", "cursor": "pointer",
-                            "fontWeight": "600", "fontSize": "0.9em",
-                            "letterSpacing": "0.4px"}),
+                            "color": "white", "border": "none", "borderRadius": "8px",
+                            "cursor": "pointer", "fontWeight": "600",
+                            "fontSize": "0.9em", "marginBottom": "20px"}),
+
+        html.Hr(style={"border": "none", "borderTop": f"1px solid {COLORS['border_soft']}",
+                        "margin": "4px 0 20px"}),
+
+        html.H4("Deploy & Add via SSH",
+                 style={"marginBottom": "14px", "color": COLORS["text_strong"],
+                        "fontSize": "0.95em", "fontWeight": "600"}),
+        html.P("Automatically installs the monitoring agent on the remote server.",
+                style={"color": COLORS["text_dim"], "fontSize": "0.82em",
+                       "marginBottom": "14px"}),
+
+        html.Div(style={"display": "grid", "gridTemplateColumns": "3fr 1fr", "gap": "10px"}, children=[
+            html.Div([html.Label("SSH Host", style=_lbl),
+                      dcc.Input(id="ssh-host", type="text",
+                                 placeholder="hostname.example.com", style=_inp)]),
+            html.Div([html.Label("SSH Port", style=_lbl),
+                      dcc.Input(id="ssh-port", type="number", value=22, style=_inp)]),
+        ]),
+
+        html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 1fr", "gap": "10px"}, children=[
+            html.Div([html.Label("Username", style=_lbl),
+                      dcc.Input(id="ssh-user", type="text", placeholder="root", style=_inp)]),
+            html.Div([html.Label("Password", style=_lbl),
+                      dcc.Input(id="ssh-password", type="password", placeholder="••••••", style=_inp)]),
+        ]),
+
+        html.Div(style={"display": "grid", "gridTemplateColumns": "1fr 1fr", "gap": "10px"}, children=[
+            html.Div([html.Label("Agent Port", style=_lbl),
+                      dcc.Input(id="ssh-agent-port", type="number", value=8080, style=_inp)]),
+            html.Div([html.Label("Log Path (optionnel)", style=_lbl),
+                      dcc.Input(id="ssh-log-path", type="text",
+                                 placeholder="/var/log/apache2/other_vhosts_access.log",
+                                 style={**_inp, "fontFamily": "ui-monospace, monospace"})]),
+        ]),
+
+        html.Button("Deploy & Add", id="deploy-server-btn", n_clicks=0,
+                     style={"width": "100%", "padding": "12px",
+                            "background": f"linear-gradient(135deg, {COLORS['success']} 0%, #16a34a 100%)",
+                            "color": "white", "border": "none", "borderRadius": "8px",
+                            "cursor": "pointer", "fontWeight": "600", "fontSize": "0.9em"}),
+
         html.Div(id="add-server-feedback",
-                  style={"marginTop": "10px", "fontSize": "0.85em",
-                         "minHeight": "1.2em"}),
+                  style={"marginTop": "10px", "fontSize": "0.85em", "minHeight": "1.2em"}),
     ])
 
     refresh_card = html.Div(style=CARD_STYLE, children=[
@@ -1636,7 +1662,7 @@ def on_refresh_change(value):
     return value, value
 
 
-# 8) Settings: Add server
+# 8) Settings: Add server (URL only)
 @callback(
     Output("servers-store", "data", allow_duplicate=True),
     Output("add-server-feedback", "children"),
@@ -1661,6 +1687,56 @@ def on_add_server(n_clicks, nickname, url):
            html.Span(f"✓ '{nickname}' added.",
                       style={"color": COLORS["success"]}), \
            "", ""
+
+
+# 8b) Settings: Deploy & Add via SSH
+@callback(
+    Output("servers-store", "data", allow_duplicate=True),
+    Output("add-server-feedback", "children", allow_duplicate=True),
+    Input("deploy-server-btn", "n_clicks"),
+    State("add-server-nickname", "value"),
+    State("ssh-host", "value"),
+    State("ssh-port", "value"),
+    State("ssh-user", "value"),
+    State("ssh-password", "value"),
+    State("ssh-agent-port", "value"),
+    State("ssh-log-path", "value"),
+    prevent_initial_call=True,
+)
+def on_deploy_server(n_clicks, nickname, host, port, user, password, agent_port, log_path):
+    if not n_clicks:
+        return no_update, no_update
+
+    from ssh_deploy import DeployConfig, DeployError, deploy
+
+    missing = [f for f, v in [("Nickname", nickname), ("SSH Host", host),
+                               ("Username", user), ("Password", password)] if not v]
+    if missing:
+        return no_update, html.Span(f"✕ Champs manquants : {', '.join(missing)}",
+                                     style={"color": COLORS["danger"]})
+
+    cfg = DeployConfig(
+        hostname=host.strip(),
+        ssh_port=int(port or 22),
+        username=user.strip(),
+        password=password,
+        nickname=nickname.strip(),
+        agent_port=int(agent_port or 8080),
+        log_path=(log_path or "/var/log/apache2/other_vhosts_access.log").strip(),
+    )
+
+    try:
+        agent_url = deploy(cfg)
+        add_server(nickname=nickname.strip(), url=agent_url)
+    except DeployError as exc:
+        return no_update, html.Span(f"✕ {exc}", style={"color": COLORS["danger"]})
+    except ValueError as exc:
+        return no_update, html.Span(f"✕ {exc}", style={"color": COLORS["danger"]})
+
+    return load_servers(), html.Span(
+        f"✓ '{nickname}' déployé et ajouté ({agent_url})",
+        style={"color": COLORS["success"]}
+    )
 
 
 # 9) Settings: Remove server
