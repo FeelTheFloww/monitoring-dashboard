@@ -2,6 +2,8 @@
 
 **English** | [Français](README.fr.md)
 
+![Python](https://img.shields.io/badge/Python-3.13+-3776AB?logo=python&logoColor=white) ![Plotly Dash](https://img.shields.io/badge/Plotly_Dash-3F4F75?logo=plotly&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![GitLab CI](https://img.shields.io/badge/GitLab_CI-FC6D26?logo=gitlab&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white)
+
 > 🎓 Team project — DevOps course, Télécom Saint-Étienne (IMT Mines-Télécom). Mirrored from the school's GitLab.
 
 A real-time web dashboard that displays the health of multiple servers monitored by the [monitoring-server](https://github.com/FeelTheFloww/monitoring-server) agent.
@@ -71,3 +73,12 @@ curl http://<hostname>:8080/health
 ```
 
 Port reference: `8050` dashboard, `8080` expected public agent port, `8000` agent's internal container port.
+
+---
+
+## 🗺️ Possible improvements
+
+- [ ] User authentication and roles
+- [ ] Persistent history database (now in-memory)
+- [ ] CSV/PDF export of metrics
+- [ ] Dark mode and customizable layouts
