@@ -1,148 +1,73 @@
-# Tableau de bord de supervision
+# monitoring-dashboard
 
-## Couverture de tests
-![Couverture](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_dashboard/badges/main/coverage.svg)
-## Statut du pipeline
-![Statut du pipeline](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_dashboard/badges/main/pipeline.svg)
+**English** | [Français](README.fr.md)
 
-Le tableau de bord de supervision est une interface web qui affiche, en temps
-réel, l'état de santé de plusieurs serveurs surveillés par l'[Agent](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server).
+> 🎓 Team project — DevOps course, Télécom Saint-Étienne (IMT Mines-Télécom). Mirrored from the school's GitLab.
 
-Il interroge l'API HTTP de chaque agent et présente des graphiques, des jauges
-et des tableaux de bord permettant à un opérateur d'évaluer l'état d'un parc
-de serveurs en un coup d'œil.
+A real-time web dashboard that displays the health of multiple servers monitored by the [monitoring-server](https://github.com/FeelTheFloww/monitoring-server) agent.
 
-## Fonctionnalités
+It polls each agent's HTTP API in parallel and renders charts, gauges and tables so an operator can assess a whole server fleet at a glance.
 
-- **Vue d'ensemble** : grille multi-serveurs résumant le nom, le nom d'hôte,
-  l'IP, l'état de santé et l'utilisation moyenne CPU/RAM de chaque serveur.
-- **Vues par serveur** : Santé système (jauges CPU/RAM/disque, caractéristiques
-  du processeur, graphiques d'historique), Utilisation du disque, Trafic réseau,
-  Processus actifs et statistiques des journaux WordPress.
-- **Alertes et gestion des erreurs** : alertes et erreurs de connexion
-  transversales ; un serveur inaccessible ne fait jamais planter le tableau
-  de bord.
-- **Paramètres** : ajout et suppression de serveurs dynamiquement (par URL) et
-  personnalisation de la fréquence de rafraîchissement.
-- **Rafraîchissement automatique** : le tableau de bord interroge chaque serveur
-  en parallèle à un intervalle configurable.
+## Features
 
-## Prérequis
+- **Overview**: multi-server grid summarizing name, hostname, IP, health status and average CPU/RAM usage.
+- **Per-server views**: system health (CPU/RAM/disk gauges, processor specs, history charts), disk usage, network traffic, active processes and WordPress log statistics.
+- **Alerts & error handling**: cross-cutting alerts and connection errors — an unreachable server never crashes the dashboard.
+- **Settings**: add/remove servers dynamically (by URL) and customize the refresh rate.
+- **Auto-refresh**: polls every server in parallel at a configurable interval.
 
-- Python >= 3.13
-- L'[Agent](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server)
-  de supervision lancé sur chaque serveur à surveiller.
+## Requirements
+
+- Python ≥ 3.13
+- The [monitoring-server](https://github.com/FeelTheFloww/monitoring-server) agent running on each server to monitor.
 
 ## Installation
 
-1. Cloner le dépôt et se placer dedans :
-
 ```sh
-git clone https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_dashboard.git
-cd monitoring_dashboard
-```
-
-2. Créer et activer un environnement virtuel :
-
-```sh
+git clone https://github.com/FeelTheFloww/monitoring-dashboard.git
+cd monitoring-dashboard
 python3 -m venv .venv
 source .venv/bin/activate
-```
-
-3. Installer les dépendances de production :
-
-```sh
 pip install -r requirements.txt
-```
-
-4. (Optionnel) Installer les dépendances de développement (tests, lint, couverture) :
-
-```sh
-pip install -r requirements.dev.txt
-# ou via le Makefile :
+# dev dependencies (tests, lint, coverage):
 make environment
 ```
 
-## Utilisation
-
-Lancer le tableau de bord :
+## Usage
 
 ```sh
-make run
-# ou
-python3 app.py
+make run        # or: python3 app.py
 ```
 
-Puis ouvrir http://localhost:8050 dans votre navigateur.
-
-Pour connecter des serveurs, accéder à la section **Paramètres** et ajouter
-chaque agent via son URL de base, par exemple `http://mon-serveur.exemple.com:8000`.
-
-## Diagnostic de connexion aux agents
-
-Le tableau de bord affiche un serveur en erreur lorsque son agent HTTP ne
-répond pas. Avant de chercher un problème côté interface, vérifier que l'agent
-est bien joignable depuis la machine qui lance le dashboard.
-
-Sur Windows :
-
-```powershell
-Test-NetConnection <hostname> -Port 8080
-Invoke-WebRequest http://<hostname>:8080/health
-Invoke-WebRequest http://<hostname>:8080/metrics/v1/system/info
-```
-
-Sur Linux/macOS :
-
-```sh
-nc -vz <hostname> 8080
-curl http://<hostname>:8080/health
-curl http://<hostname>:8080/metrics/v1/system/info
-```
-
-Si le ping fonctionne mais que la connexion TCP au port 8080 échoue, le serveur
-est accessible mais l'agent n'écoute probablement pas sur ce port, n'est pas
-lancé, ou le port n'est pas exposé par Docker. Dans ce cas, se connecter au
-serveur cible et vérifier le conteneur de l'agent :
-
-```sh
-docker ps
-curl http://localhost:8080/health
-```
-
-Repères de ports :
-
-- `8050` : port du dashboard Dash.
-- `8080` : port public attendu pour joindre les agents de supervision.
-- `8000` : port interne souvent utilisé par l'agent FastAPI dans son conteneur.
-
-## Développement
-
-```sh
-make ruff       # analyser et corriger automatiquement le code avec ruff
-make test       # exécuter les tests unitaires
-make coverage   # exécuter les tests et afficher le rapport de couverture
-make help       # lister toutes les commandes disponibles
-```
+Then open http://localhost:8050. To connect servers, go to **Settings** and add each agent by its base URL, e.g. `http://my-server.example.com:8000`.
 
 ## Docker
-
-Construire et lancer le tableau de bord dans un conteneur :
 
 ```sh
 docker build -t monitoring_dashboard .
 docker run -p 8050:8050 monitoring_dashboard
 ```
 
-Le tableau de bord est alors accessible sur http://localhost:8050.
+## Development
 
-## Intégration continue
+```sh
+make ruff       # lint & autofix with ruff
+make test       # run unit tests
+make coverage   # tests + coverage report
+make help       # list all commands
+```
 
-Le pipeline GitLab CI (`.gitlab-ci.yml`) exécute les étapes suivantes :
+## CI
 
-1. **build-ci-image** : construit et pousse une image CI personnalisée (`Dockerfile.ci`).
-2. **lint** : exécute `ruff` pour la qualité du code.
-3. **test** : lance la suite de tests unitaires.
-4. **coverage** : calcule et rapporte la couverture de tests.
-5. **deploy** : construit l'image applicative (`Dockerfile`) et la pousse dans
-   le registre de conteneurs GitLab (uniquement sur la branche `main`).
+The GitLab CI pipeline (`.gitlab-ci.yml`) runs: CI image build → `ruff` lint → unit tests → coverage → app image build & registry push (main branch only).
+
+## Troubleshooting agent connections
+
+If a server shows as failing, check the agent is reachable from the dashboard machine:
+
+```sh
+nc -vz <hostname> 8080
+curl http://<hostname>:8080/health
+```
+
+Port reference: `8050` dashboard, `8080` expected public agent port, `8000` agent's internal container port.
